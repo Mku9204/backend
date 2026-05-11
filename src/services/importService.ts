@@ -2,7 +2,7 @@ import XLSX from 'xlsx';
 import { mapRowToProduct, ProductRow } from '../utils/parseHelpers';
 
 class ImportService {
-  parseBuffer(buffer: any): ProductRow[] {
+  parseBuffer(buffer: Buffer | ArrayBuffer): ProductRow[] {
     const workbook = XLSX.read(buffer, {
       type: 'buffer',
       raw: false,
@@ -10,7 +10,14 @@ class ImportService {
     });
 
     const sheetName = workbook.SheetNames[0];
+    if (!sheetName) {
+      return [];
+    }
+
     const sheet = workbook.Sheets[sheetName];
+    if (!sheet) {
+      return [];
+    }
 
     const rows = XLSX.utils.sheet_to_json<Record<string, unknown>>(sheet, {
       defval: null,

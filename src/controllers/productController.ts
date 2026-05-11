@@ -6,14 +6,22 @@ import { success, created, notFound, badRequest } from '../utils/responseHelper'
 const list = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const { page, limit, category, minRating, maxRating, search } = req.query;
+    const pageValue = typeof page === 'string' ? page : undefined;
+    const limitValue = typeof limit === 'string' ? limit : undefined;
+    const categoryValue = typeof category === 'string' ? category : undefined;
+    const minRatingValue = typeof minRating === 'string' ? minRating : undefined;
+    const maxRatingValue = typeof maxRating === 'string' ? maxRating : undefined;
+    const searchValue = typeof search === 'string' ? search : undefined;
+
     const result = await productService.findAll({
-      page: parseInt(String(page ?? '1'), 10) || 1,
-      limit: parseInt(String(limit ?? '20'), 10) || 20,
-      category: category ? String(category) : undefined,
-      minRating: minRating != null ? parseFloat(String(minRating)) : undefined,
-      maxRating: maxRating != null ? parseFloat(String(maxRating)) : undefined,
-      search: search ? String(search) : undefined,
+      page: Number.parseInt(pageValue ?? '1', 10) || 1,
+      limit: Number.parseInt(limitValue ?? '20', 10) || 20,
+      ...(categoryValue ? { category: categoryValue } : {}),
+      ...(minRatingValue ? { minRating: Number.parseFloat(minRatingValue) } : {}),
+      ...(maxRatingValue ? { maxRating: Number.parseFloat(maxRatingValue) } : {}),
+      ...(searchValue ? { search: searchValue } : {}),
     });
+
     return success(res, result.data, 200, {
       pagination: {
         total: result.total,
@@ -23,7 +31,7 @@ const list = async (req: Request, res: Response, next: NextFunction) => {
       },
     });
   } catch (err) {
-    next(err);
+    return next(err);
   }
 };
 
@@ -33,7 +41,7 @@ const getById = async (req: Request, res: Response, next: NextFunction) => {
     if (!product) return notFound(res, 'Product not found');
     return success(res, product);
   } catch (err) {
-    next(err);
+    return next(err);
   }
 };
 
@@ -42,7 +50,7 @@ const getCategories = async (_req: Request, res: Response, next: NextFunction) =
     const categories = await productService.getCategories();
     return success(res, categories);
   } catch (err) {
-    next(err);
+    return next(err);
   }
 };
 
@@ -56,7 +64,7 @@ const importFile = async (req: Request, res: Response, next: NextFunction) => {
     const count = await productService.upsertMany(products);
     return created(res, { imported: count, total: products.length });
   } catch (err) {
-    next(err);
+    return next(err);
   }
 };
 

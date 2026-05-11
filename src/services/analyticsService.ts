@@ -106,7 +106,15 @@ class AnalyticsService {
         COUNT(DISTINCT SPLIT_PART(category,'|',1))::int   AS total_categories
       FROM "Product"
     `;
-    return summary;
+    return (
+      summary ?? {
+        total_products: 0,
+        avg_rating: null,
+        avg_discount_pct: null,
+        total_reviews: 0,
+        total_categories: 0,
+      }
+    );
   }
 }
 
