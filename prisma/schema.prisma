@@ -1,0 +1,25 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Product {
+  id               Int      @id @default(autoincrement())
+  product_id       String   @unique
+  product_name     String?
+  category         String?
+  discounted_price Float?
+  actual_price     Float?
+  discount_pct     Float?
+  rating           Float?
+  rating_count     Int?
+  about_product    String?
+  user_name        String?
+  review_title     String?
+  review_content   String?
+  created_at       DateTime @default(now())
+  updated_at       DateTime @updatedAt
+}
